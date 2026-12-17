@@ -50,23 +50,31 @@ Reload before editing: Obsidian reads hotkeys only at startup, so a vault that h
 
 Anything Obsidian writes into `hotkeys.json` ends up in this public repo. That's only key bindings and command names, never notes.
 
-### Install on a Mac
+### Install on a Mac or Linux
 
-This repo must be cloned at `~/GitHubRepos/dotfiles`: the symlinks point to that full path, and a symlink cannot use `~`. If it lives elsewhere, the links point to nothing and Obsidian falls back to its default hotkeys.
+The symlinks are relative, so they contain no username and work on macOS and Linux alike, as long as every machine keeps the same layout:
 
-Vaults (under `~/Documents/My Documents (Notes)/` on one Mac, `~/Documents/ObsidianVaults/` on another):
+- this repo at `~/GitHubRepos/dotfiles`
+- each vault in one folder under `~/Documents`, e.g. `~/Documents/ObsidianVaults/<vault>`
+
+Each link is `<vault>/.obsidian/hotkeys.json -> ../../../../GitHubRepos/dotfiles/Obsidian/hotkeys.json`. A link cannot use `~` (the shell expands `~`, the file system doesn't), which is why it is relative. If a vault or this repo sits at a different depth, the link points to nothing and Obsidian falls back to its default hotkeys.
 
 | Vault | How it gets the hotkeys |
 |---|---|
 | Personal (`PersonalNotes`) | The symlink is committed in the vault's own git repo: clone or `git pull` |
 | FamilyTree | The symlink is committed in the vault's own git repo: clone or `git pull` |
-| MyProgrammingNotes | The symlink is committed in the vault's own git repo: clone or `git pull`. It is a git repo inside the Professional folder, but I clone it and open it as a vault of its own, so it has its own `.obsidian/` |
+| MyProgrammingNotes | The symlink is committed in its own git repo: clone it next to the other vaults (`~/Documents/<folder>/MyProgrammingNotes`) and open it as a vault. On the Mac where it sits inside the Professional folder its link doesn't resolve, which is fine: there the whole Professional vault is opened and its own link is used |
 | Professional | No git, no Obsidian Sync: create the symlink once by hand (below) |
 
-Create the Professional link (adjust the vault path for the Mac):
+Create the Professional link:
 
 ```sh
-ln -sf "$HOME/GitHubRepos/dotfiles/Obsidian/hotkeys.json" "<vault>/Professional/.obsidian/hotkeys.json"
+cd "<vault folder>/Professional/.obsidian"
+ln -sfn ../../../../GitHubRepos/dotfiles/Obsidian/hotkeys.json hotkeys.json
 ```
 
-Check a link with `ls -l "<vault>/.obsidian/hotkeys.json"`: it should show `-> .../dotfiles/Obsidian/hotkeys.json`.
+Check a link with `ls -lL "<vault>/.obsidian/hotkeys.json"`: it fails with "No such file" if the link is broken.
+
+### Linux
+
+`hotkeys.json` stores `"Mod"`, which Obsidian reads as ⌘ on a Mac and Ctrl on Linux, so ⌘⇧E becomes Ctrl+Shift+E and so on. A hotkey set with the Mac's actual Control key is stored as `"Ctrl"` and stays Ctrl on Linux, where it can clash with a `Mod` one. If a hotkey does nothing on Linux, the desktop may be catching that combination first.
