@@ -28,4 +28,13 @@ Quit Obsidian (or don't touch Settings → Hotkeys until reloaded), then copy in
 cp ~/GitHubRepos/dotfiles/Obsidian/hotkeys.json "<vault>/.obsidian/hotkeys.json"
 ```
 
-Vaults: `~/Documents/My Documents (Notes)/{Personal,FamilyTree,Professional}`. Personal and FamilyTree also track `hotkeys.json` in their own git repos, so a `git pull` there is enough; Professional needs the copy.
+Vaults (under `~/Documents/My Documents (Notes)/` on one Mac, `~/Documents/ObsidianVaults/` on another):
+
+| Vault | How it gets the hotkeys |
+|---|---|
+| Personal (`PersonalNotes`) | Tracks `hotkeys.json` in its own git repo: `git pull` |
+| FamilyTree | Tracks `hotkeys.json` in its own git repo: `git pull` |
+| MyProgrammingNotes | Tracks `hotkeys.json` in its own git repo: `git pull`. It is a git repo inside the Professional folder, but I clone it and open it as a vault of its own, so it has its own `.obsidian/` |
+| Professional | No git, no Obsidian Sync: copy the file with the command above |
+
+When the hotkeys change, update all four vaults, and commit and push in the three git repos.
