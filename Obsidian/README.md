@@ -38,21 +38,35 @@ Defaults I rely on, so they are not in the file: zoom in ⌘=, zoom out ⌘-, re
 
 Older shortcuts I used to have are in this file's git history (`git log -p Obsidian/hotkeys.json`).
 
+### How the hotkeys are shared (symlinks)
+
+`hotkeys.json` in this folder is the only real copy. In every vault, `.obsidian/hotkeys.json` is a symlink to it, so all vaults on a Mac use the same hotkeys, and git carries them to the other Macs. Only the hotkeys are shared: plugins, themes and other settings stay separate in each vault.
+
+**To change a hotkey:** reload the vault first (Command palette → Reload app without saving), change it in Settings → Hotkeys, then commit and push this repo. Obsidian saves through the symlink into this file. The vault repos show no change.
+
+**On the other Mac:** `git pull` here, then reload the open vaults.
+
+Reload before editing: Obsidian reads hotkeys only at startup, so a vault that has been open a while would save its old list over newer changes.
+
+Anything Obsidian writes into `hotkeys.json` ends up in this public repo. That's only key bindings and command names, never notes.
+
 ### Install on a Mac
 
-Quit Obsidian (or don't touch Settings → Hotkeys until reloaded), then copy into each vault:
-
-```sh
-cp ~/GitHubRepos/dotfiles/Obsidian/hotkeys.json "<vault>/.obsidian/hotkeys.json"
-```
+This repo must be cloned at `~/GitHubRepos/dotfiles`: the symlinks point to that full path, and a symlink cannot use `~`. If it lives elsewhere, the links point to nothing and Obsidian falls back to its default hotkeys.
 
 Vaults (under `~/Documents/My Documents (Notes)/` on one Mac, `~/Documents/ObsidianVaults/` on another):
 
 | Vault | How it gets the hotkeys |
 |---|---|
-| Personal (`PersonalNotes`) | Tracks `hotkeys.json` in its own git repo: `git pull` |
-| FamilyTree | Tracks `hotkeys.json` in its own git repo: `git pull` |
-| MyProgrammingNotes | Tracks `hotkeys.json` in its own git repo: `git pull`. It is a git repo inside the Professional folder, but I clone it and open it as a vault of its own, so it has its own `.obsidian/` |
-| Professional | No git, no Obsidian Sync: copy the file with the command above |
+| Personal (`PersonalNotes`) | The symlink is committed in the vault's own git repo: clone or `git pull` |
+| FamilyTree | The symlink is committed in the vault's own git repo: clone or `git pull` |
+| MyProgrammingNotes | The symlink is committed in the vault's own git repo: clone or `git pull`. It is a git repo inside the Professional folder, but I clone it and open it as a vault of its own, so it has its own `.obsidian/` |
+| Professional | No git, no Obsidian Sync: create the symlink once by hand (below) |
 
-When the hotkeys change, update all four vaults, and commit and push in the three git repos.
+Create the Professional link (adjust the vault path for the Mac):
+
+```sh
+ln -sf "$HOME/GitHubRepos/dotfiles/Obsidian/hotkeys.json" "<vault>/Professional/.obsidian/hotkeys.json"
+```
+
+Check a link with `ls -l "<vault>/.obsidian/hotkeys.json"`: it should show `-> .../dotfiles/Obsidian/hotkeys.json`.
