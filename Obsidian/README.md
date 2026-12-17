@@ -2,6 +2,24 @@
 
 Obsidian keeps settings per vault, in each vault's `.obsidian/` folder. These are the copies I share between Macs.
 
+## What's saved here
+
+All my Obsidian settings are saved and tracked in this dotfiles repo, in this folder. It is the master copy: change a setting here, commit and push, then copy it into the vaults.
+
+| File | What it is | Where it goes in a vault |
+|---|---|---|
+| `hotkeys.json` | Custom hotkeys (see below) | `.obsidian/hotkeys.json` |
+| `app.json` | General app settings (editor, files and links) | `.obsidian/app.json` |
+| `core-plugins.json` | Which core plugins are on | `.obsidian/core-plugins.json` |
+| `community-plugins.json` | Which community plugins are on | `.obsidian/community-plugins.json` |
+| `file-recovery.json` | File recovery settings | `.obsidian/file-recovery.json` |
+| `obsidian.vimrc` | Vim key mappings for the Vimrc Support plugin | `.obsidian.vimrc` in the vault's top folder (note the leading dot) |
+| `plugins/<plugin>/data.json` | Settings for Linter, Shell commands and Vimrc Support (settings only: install the plugins themselves from Obsidian) | `.obsidian/plugins/<plugin>/data.json` |
+| `snippets/` | CSS snippets | `.obsidian/snippets/` |
+| `themes/` | Themes: AnuPpuccin, Obsidian gruvbox, Shimmering Focus | `.obsidian/themes/` |
+
+Plugin lists differ between vaults, so copy `community-plugins.json` and the plugin settings only into vaults that use those plugins.
+
 ## Hotkeys (`hotkeys.json`)
 
 Only shortcuts that differ from Obsidian's defaults are stored ("Mod" = ⌘ on a Mac).
