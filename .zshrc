@@ -239,8 +239,10 @@ zshaddhistory() {
 #########
 export PYENV_ROOT="$HOME/.pyenv"
 export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init --path)"
-eval "$(pyenv init -)"
+# `init -` already sets up PATH (so `init --path` was redundant); --no-rehash
+# skips rebuilding shims on every shell start. Run `pyenv rehash` after
+# installing a new Python or a package that ships a command.
+eval "$(pyenv init - --no-rehash zsh)"
 # if command -v pyenv 1>/dev/null 2>&1; then
 #   eval "$(pyenv init -)"
 # fi
@@ -276,8 +278,29 @@ alias nvim-kickstart-modular='NVIM_APPNAME=nvim-kickstart-modular nvim'
 # NVM #
 ########
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# Loading nvm.sh takes ~1s, so don't do it at startup. Instead put nvm's
+# default Node (from `nvm alias default`, e.g. "20" or "v20.15.0") on PATH
+# directly, picking the newest installed version that matches it.
+() {
+  local want ver
+  local -a found
+  want=$(<"$NVM_DIR/alias/default") 2>/dev/null || return
+  # "lts/*", "lts/iron" etc. are themselves aliases stored as files
+  [[ $want == lts/* && -f $NVM_DIR/alias/$want ]] && want=$(<"$NVM_DIR/alias/$want")
+  ver=${want#v}
+  case $ver in
+    node|stable|lts/*) found=( $NVM_DIR/versions/node/v*(N/nOn) ) ;;
+    *) found=( $NVM_DIR/versions/node/v${ver}(N/) $NVM_DIR/versions/node/v${ver}.*(N/nOn) ) ;;
+  esac
+  (( $#found )) && path=( $found[1]/bin $path )
+}
+# The real nvm is loaded the first time you type `nvm`.
+nvm() {
+  unfunction nvm
+  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+  nvm "$@"
+}
 
 ##########
 # YAZI   #
@@ -352,9 +375,7 @@ case "$(uname)" in
       # For fzf on Ubuntu
       source /usr/share/doc/fzf/examples/key-bindings.zsh
       source /usr/share/doc/fzf/examples/completion.zsh
-
-      # zsh completion
-      autoload -U compinit && compinit -i
+      # (no extra compinit here: oh-my-zsh already runs it once)
     fi
     ;;
 esac
