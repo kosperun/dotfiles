@@ -7,8 +7,6 @@
 typeset -U path
 export PATH="/usr/local/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
-# Cargo is required for NeoVim
-export PATH="$HOME/.cargo/bin:$PATH"
 # export PATH="/Applications/PyCharm.app/Contents/MacOS:$PATH"
 # Add poetry directory to PATH to invoke it as 'poetry'
 # export PATH="$HOME/.poetry/bin:$PATH"
