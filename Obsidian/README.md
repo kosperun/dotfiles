@@ -61,7 +61,7 @@ Each link is `<vault>/.obsidian/hotkeys.json -> ../../../../GitHubRepos/dotfiles
 
 | Vault | How it gets the hotkeys |
 |---|---|
-| Personal (`PersonalNotes`) | The symlink is committed in the vault's own git repo: clone or `git pull` |
+| Personal | The symlink is committed in the vault's own git repo: clone or `git pull` |
 | FamilyTree | The symlink is committed in the vault's own git repo: clone or `git pull` |
 | MyProgrammingNotes | The symlink is committed in its own git repo: clone it next to the other vaults (`~/Documents/<folder>/MyProgrammingNotes`) and open it as a vault. On the Mac where it sits inside the Professional folder its link doesn't resolve, which is fine: there the whole Professional vault is opened and its own link is used |
 | Professional | No git, no Obsidian Sync: create the symlink once by hand (below) |
