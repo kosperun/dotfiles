@@ -382,3 +382,21 @@ esac
 
 setopt IGNORE_EOF
 
+typeset -A CLAUDE_PROJECT_COLORS=(
+  wellington-altus-v2  "145 30 180"
+  sftp                 "230 25 75"
+  sftp-scripts         "60 180 75"
+  airflow-dags         "0 130 200"
+  dotfiles             "245 130 48"
+)
+
+claude() {
+  local dir="${PWD:t}"
+  local rgb=(${=CLAUDE_PROJECT_COLORS[$dir]:-"128 128 128"})
+  printf '\033]6;1;bg;red;brightness;%s\a\033]6;1;bg;green;brightness;%s\a\033]6;1;bg;blue;brightness;%s\a' "${rgb[1]}" "${rgb[2]}" "${rgb[3]}"
+  printf '\033]0;%s\007' "$dir"
+  command claude "$@"
+}
+
+# vs (vault search): stop zsh from expanding * and ? so wildcards reach vs
+alias vs='noglob vs'
