@@ -388,10 +388,24 @@ typeset -A CLAUDE_PROJECT_COLORS=(
   dotfiles             "245 130 48"
 )
 
+# Folders not listed above get a random color from this list (one per session).
+CLAUDE_RANDOM_COLORS=("47 111 191" "46 158 79" "142 68 173" "192 57 43" "22 160 133"
+  "211 84 0" "41 128 185" "39 174 96" "155 89 182" "243 156 18" "26 188 156" "233 30 99")
+
+# Colored strip for Claude sessions: iTerm2 tab color, WezTerm strip (user var
+# tab_color, see terminals/wezterm/wezterm.lua) and kitty tab color.
+_claude_osc() {  # send an escape sequence; inside tmux wrap it so it reaches the terminal
+  if [[ -n $TMUX ]]; then printf '\033Ptmux;\033%s\033\\' "$1"; else printf '%s' "$1"; fi
+}
 claude() {
   local dir="${PWD:t}"
-  local rgb=(${=CLAUDE_PROJECT_COLORS[$dir]:-"128 128 128"})
-  printf '\033]6;1;bg;red;brightness;%s\a\033]6;1;bg;green;brightness;%s\a\033]6;1;bg;blue;brightness;%s\a' "${rgb[1]}" "${rgb[2]}" "${rgb[3]}"
+  local spec=${CLAUDE_PROJECT_COLORS[$dir]:-${CLAUDE_RANDOM_COLORS[RANDOM % ${#CLAUDE_RANDOM_COLORS} + 1]}}
+  local rgb=(${=spec})
+  local hex=$(printf '#%02x%02x%02x' "${rgb[1]}" "${rgb[2]}" "${rgb[3]}")
+  _claude_osc "$(printf '\033]6;1;bg;red;brightness;%s\a\033]6;1;bg;green;brightness;%s\a\033]6;1;bg;blue;brightness;%s\a' "${rgb[1]}" "${rgb[2]}" "${rgb[3]}")"
+  _claude_osc "$(printf '\033]1337;SetUserVar=tab_color=%s\a' "$(printf %s "$hex" | base64)")"
+  [[ -n $KITTY_WINDOW_ID ]] && kitten @ --password=tabcolor set-tab-color \
+    active_bg="$hex" inactive_bg="$hex" active_fg=#ffffff inactive_fg=#dddddd 2>/dev/null
   printf '\033]0;%s\007' "$dir"
   command claude "$@"
 }
