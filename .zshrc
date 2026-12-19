@@ -412,3 +412,22 @@ claude() {
 
 # vs (vault search): stop zsh from expanding * and ? so wildcards reach vs
 alias vs='noglob vs'
+
+# Session colours (Linux, iTerm2-style): every new Kitty/WezTerm tab gets its own
+# coloured strip at the top, picked from CLAUDE_RANDOM_COLORS by the terminal's
+# window/pane number; claude() then repaints it with the project's colour.
+# Not on the Mac, where the WezTerm strip is shown only for Claude sessions.
+if [[ -o interactive && $OSTYPE == linux* ]]; then
+  _sid=${KITTY_WINDOW_ID:-$WEZTERM_PANE}
+  if [[ -n $_sid ]]; then
+    _rgb=(${=CLAUDE_RANDOM_COLORS[$(( _sid % ${#CLAUDE_RANDOM_COLORS} + 1 ))]})
+    _c=$(printf '#%02x%02x%02x' $_rgb)
+    if [[ -n $KITTY_WINDOW_ID ]]; then
+      kitten @ --password=tabcolor set-tab-color active_bg=$_c inactive_bg=$_c \
+        active_fg='#ffffff' inactive_fg='#dddddd' 2>/dev/null
+    else
+      _claude_osc "$(printf '\033]1337;SetUserVar=tab_color=%s\a' "$(printf %s $_c | base64)")"
+    fi
+  fi
+  unset _sid _rgb _c
+fi
