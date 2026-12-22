@@ -254,9 +254,11 @@ eval "$(pyenv init - --no-rehash zsh)"
 ##################
 # ZOXIDE & ZSH-Z #
 ##################
-eval "$(zoxide init zsh --no-cmd)"
-alias j='__zoxide_z'
-alias ji='__zoxide_zi'
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh --no-cmd)"
+  alias j='__zoxide_z'
+  alias ji='__zoxide_zi'
+fi
 
 #########
 # ZSH-Z #
