@@ -329,6 +329,12 @@ source ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.plugi
 source ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 source ~/.oh-my-zsh/custom/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
 
+# Redraw the prompt when Enter is pressed, so the time on the right (RPROMPT) is
+# when the command started, not when the previous command finished.
+_refresh_prompt_time() { zle reset-prompt }
+autoload -Uz add-zle-hook-widget
+add-zle-hook-widget line-finish _refresh_prompt_time
+
 ###############################################################################
 # OS-SPECIFIC
 ###############################################################################
