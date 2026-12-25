@@ -108,16 +108,6 @@ if is_mac then
 			window:maximize()
 		end
 	end)
-
-	-- Window title = current folder name
-	wezterm.on("format-window-title", function(tab, pane, tabs, panes, cfg)
-		local cwd = pane.current_working_dir
-		if cwd then
-			local path = type(cwd) == "userdata" and cwd.file_path or tostring(cwd):gsub("^file://[^/]*", "")
-			return path:match("([^/]+)/?$") or path
-		end
-		return pane.title
-	end)
 else
 	---------------------------------------------------------------- Linux (2026-12-18)
 	-- This WezTerm build crashes on GNOME's Wayland; run it through X11 (XWayland)
@@ -137,13 +127,28 @@ else
 	}
 end
 
+------------------------------------------------------------------------ window title
+-- Window title = Claude session name; without Claude, the current folder name.
+-- Claude's titles start with a status symbol (✳ ◐ ⠂ …, UTF-8 lead byte E2) and a space.
+wezterm.on("format-window-title", function(tab, pane, tabs, panes, cfg)
+	if pane.title:find("^\xE2[\x80-\xBF][\x80-\xBF] ") then
+		return pane.title
+	end
+	local cwd = pane.current_working_dir
+	if cwd then
+		local path = type(cwd) == "userdata" and cwd.file_path or tostring(cwd):gsub("^file://[^/]*", "")
+		return path:match("([^/]+)/?$") or path
+	end
+	return pane.title
+end)
+
 ------------------------------------------------------------------------ colored strip
 -- claude() in ~/.zshrc sets the user variable "tab_color" (a project's own color, or a
 -- random one). The whole tab bar is then filled with it: a full-width strip at the top.
 -- By hand: Ctrl+Alt+1..5 = a color, Ctrl+Alt+0 = no strip.
 -- On the Mac the tab bar is only shown while a strip color is set.
 config.use_fancy_tab_bar = false
-config.tab_max_width = 40
+config.tab_max_width = 100 -- room for the session name; several tabs share the width
 local manual = {}
 local tints = { "#2f6fbf", "#2e9e4f", "#8e44ad", "#c0392b", "#16a085" }
 for i, c in ipairs(tints) do
@@ -194,6 +199,13 @@ wezterm.on("update-status", function(window, pane)
 		end
 		window:set_config_overrides(o)
 	end
+	-- With a single tab, center the session name in the strip (blank space to its left)
+	local pad = 0
+	if show and #window:mux_window():tabs() == 1 then
+		local width = math.min(wezterm.column_width(pane:get_title()) + 2, config.tab_max_width)
+		pad = math.max(0, math.floor((tab:get_size().cols - width) / 2))
+	end
+	window:set_left_status(string.rep(" ", pad))
 end)
 
 return config
