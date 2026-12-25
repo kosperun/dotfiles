@@ -99,6 +99,16 @@ if is_mac then
 		table.insert(config.keys, k)
 	end
 
+	-- Every new window opens maximized ("Fill": whole screen, menu bar and Dock stay).
+	-- Done once per window, so a window resized by hand stays as it is after a reload.
+	wezterm.on("window-config-reloaded", function(window)
+		local key = "maximized_" .. window:window_id()
+		if not wezterm.GLOBAL[key] then
+			wezterm.GLOBAL[key] = true
+			window:maximize()
+		end
+	end)
+
 	-- Window title = current folder name
 	wezterm.on("format-window-title", function(tab, pane, tabs, panes, cfg)
 		local cwd = pane.current_working_dir
