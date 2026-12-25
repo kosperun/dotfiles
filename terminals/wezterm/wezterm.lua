@@ -127,6 +127,19 @@ else
 	}
 end
 
+------------------------------------------------------------------------ links
+-- Cmd+click (Mac) / Ctrl+click (Linux) opens the link under the mouse, also inside
+-- programs that take over the mouse (Claude Code, nvim, tmux).
+local link_mod = is_mac and "CMD" or "CTRL"
+local mouse = config.mouse_bindings or {}
+for _, reporting in ipairs({ false, true }) do
+	table.insert(mouse, { event = { Down = { streak = 1, button = "Left" } }, mods = link_mod,
+		mouse_reporting = reporting, action = act.Nop })
+	table.insert(mouse, { event = { Up = { streak = 1, button = "Left" } }, mods = link_mod,
+		mouse_reporting = reporting, action = act.OpenLinkAtMouseCursor })
+end
+config.mouse_bindings = mouse
+
 ------------------------------------------------------------------------ window title
 -- Window title = Claude session name; without Claude, the current folder name.
 -- Claude's titles start with a status symbol (✳ ◐ ⠂ …, UTF-8 lead byte E2) and a space.
